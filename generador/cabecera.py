@@ -66,6 +66,12 @@ class Formulario:
 		return self.valores[nombre]
 
 
+# Progresiones de la librería que son referencia de estudio de un tema o artista: acá no suenan.
+# Las que se sumen a la librería con nombre propio entran solas en la rotación.
+AJENAS = ('Sade', 'Janet', 'Isley', 'Ghost Town', 'Michael Jackson', 'Frank Ocean', 'Whitney', 'Juice WRLD', 'Travis Scott',
+	'Drake', 'Major Lazer', 'Waka Flocka', 'Wale', 'Migos', 'Gucci Mane', 'Flosstradamus', 'Baauer')
+
+
 def tocar(codigo, dia):
 	"""Corre el script y devuelve (notas, acordes por compás, descripción)."""
 	fl = types.ModuleType('flpianoroll')
@@ -75,8 +81,8 @@ def tocar(codigo, dia):
 	exec(compile(codigo, 'progresiones-por-genero.pyscript', 'exec'), script)
 
 	progresiones, raices, ritmos = script['PROGRESSIONS'], script['ROOTS'], script['RHYTHM_NAMES']
-	# 7 y 5 no comparten divisores con 25 y 12: se recorre toda la librería antes de repetir.
-	p, r, m = dia * 7 % len(progresiones), dia * 5 % len(raices), dia % len(ritmos)
+	libres = [i for i, x in enumerate(progresiones) if not any(a in x['name'] for a in AJENAS)]
+	p, r, m = libres[dia % len(libres)], dia * 5 % len(raices), dia % len(ritmos)
 	progresion = progresiones[p]
 	base = progresion['chords']
 	acordes = [base[i % len(base)] for i in range(COMPASES)]
